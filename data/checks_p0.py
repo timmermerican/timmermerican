@@ -146,7 +146,13 @@ def amended_section(ret, spl):
     """Amendments approved by the user on 2026-12-29, after the first run failed A3, B1, B2.
     The checks above keep their original verdicts; these replace them going forward."""
     out("## Amended checks (approved 2026-12-29, after the first run)")
-    out("A3, B1 and B2 failed the first run. The user approved these replacements and the SPY fix.")
+    out("A3, B1 and B2 failed the first run (verdicts kept above). On 2026-12-29 the user approved:")
+    out("1. A3': leave BIL out of the stale-price check. Its flat runs are a real T-bill price at near-zero rates, not stale data.")
+    out("2. B2': check proxies only over the dates the panel uses them. All proxy failures fell outside those dates.")
+    out("3. B1': compare SPY with ^SP500TR monthly, not yearly or daily. Yearly gaps reflected closing-price timing at year-end, not missing dividends.")
+    out("4. Data fix: SPY before 2013-01-02 = ^SP500TR minus SPY's 0.0945%/yr fee, because Yahoo's daily SPY closes "
+        "before ~2013 are noisy against the index (daily corr 0.96-0.99). The splice and fee are recorded in "
+        "data/manifest.csv and data/splices.csv. Full diagnosis: reports/p0_diagnosis.md.")
     out()
     stale = {}
     for t in UNIVERSE:

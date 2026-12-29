@@ -1,5 +1,5 @@
 # Phase 1 checks
-- **C1 unit tests (lookahead, timing, costs, financing, holdout lock, benchmark reproduction): PASS** (28 passed, 1 skipped in 5.95s)
+- **C1 unit tests (lookahead, timing, costs, financing, holdout lock, benchmark reproduction): PASS** (28 passed, 1 skipped in 6.61s)
 Development data only: 1996-06-03 to 2019-05-31 (holdout locked).
 - **C2 engine NAV matches the independent reference for all 3 benchmarks x 3 scalings (zero costs): PASS** (largest relative gap 1.0e-13)
 - **C3 unscaled SPY CAGR from the engine equals SPY's own compounded return: PASS** (7.8970% vs 7.8970%)

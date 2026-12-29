@@ -123,7 +123,11 @@ Panel: 18 ETFs x 7692 NYSE days, 1996-06-03 to 2026-12-28.
 ## Result as first specified: FAIL: A3 no stale-price run of 5+ identical ETF closes, B1 SPY vs ^SP500TR, each year 1994-2026 within [-0.45%, +0.25%], B2 Adj Close vs Close + distributions, every year within 0.25% for every fund
 
 ## Amended checks (approved 2026-12-29, after the first run)
-A3, B1 and B2 failed the first run. The user approved these replacements and the SPY fix.
+A3, B1 and B2 failed the first run (verdicts kept above). On 2026-12-29 the user approved:
+1. A3': leave BIL out of the stale-price check. Its flat runs are a real T-bill price at near-zero rates, not stale data.
+2. B2': check proxies only over the dates the panel uses them. All proxy failures fell outside those dates.
+3. B1': compare SPY with ^SP500TR monthly, not yearly or daily. Yearly gaps reflected closing-price timing at year-end, not missing dividends.
+4. Data fix: SPY before 2013-01-02 = ^SP500TR minus SPY's 0.0945%/yr fee, because Yahoo's daily SPY closes before ~2013 are noisy against the index (daily corr 0.96-0.99). The splice and fee are recorded in data/manifest.csv and data/splices.csv. Full diagnosis: reports/p0_diagnosis.md.
 
 - **A3' no stale-price run of 5+ identical closes, cash ETF (BIL) excluded: PASS** (longest 4, SHY)
 - **B1' panel SPY on its own data (2013+): monthly corr with ^SP500TR >= 0.999 and trails by 0-0.25%/yr: PASS** (corr 0.99980, gap -0.112%/yr; before 2013-01-02 the panel uses ^SP500TR minus SPY's fee)

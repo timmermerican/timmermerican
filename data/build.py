@@ -123,7 +123,15 @@ def main():
         man.append({"ticker": t, "first_date": d.index[0].date(), "last_date": d.index[-1].date(),
                     "rows": len(d), **gaps[t],
                     "sha256": hashlib.sha256(f.read_bytes()).hexdigest()[:16]})
-    pd.DataFrame(man).to_csv(ROOT / "data" / "manifest.csv", index=False)
+    man = pd.DataFrame(man)
+    man["panel_use"] = ""
+    for r in splices:
+        name = r["proxy"].split(" minus ")[0]
+        note = f'{r["etf"]} returns {r["proxy_used_from"]}..{r["proxy_used_to"]}'
+        if name in INDEX_OVERRIDE.get(r["etf"], {}).get("index", ""):
+            note += f' (index minus fee {INDEX_OVERRIDE[r["etf"]]["fee"]:.4%}/yr, replaces SPY closes)'
+        man.loc[man.ticker == name, "panel_use"] = note
+    man.to_csv(ROOT / "data" / "manifest.csv", index=False)
     pd.DataFrame(splices).to_csv(ROOT / "data" / "splices.csv", index=False)
     print(f"panel {ret.shape}, {cal[0].date()}..{cal[-1].date()}")
     print(ret.apply(lambda c: c.first_valid_index().date()).to_string())
