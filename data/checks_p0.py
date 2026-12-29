@@ -130,10 +130,63 @@ def main():
         out(f"| {r.etf} | {r.proxy} | {r.proxy_used_from} to {r.proxy_used_to} | {r.monthly_corr:.3f} | "
             f"{r.ann_ret_etf:+.2%} | {r.ann_ret_proxy:+.2%} | {r.vol_ratio_proxy_etf:.2f} | {r.tracking_err_ann:.2%} |")
     out()
-    out(f"## Result: {'PASS' if not failures else 'FAIL: ' + ', '.join(failures)}")
+    original = list(failures)
+    out(f"## Result as first specified: {'PASS' if not original else 'FAIL: ' + ', '.join(original)}")
+    out()
+    amended_section(ret, spl)
+    amended = failures[len(original):]
+    out()
+    out(f"## Result with the amended checks: {'PASS' if not amended else 'FAIL: ' + ', '.join(amended)}")
     (ROOT / "reports" / "p0_checks.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
-    sys.exit(1 if failures else 0)
+    sys.exit(1 if amended else 0)
+
+
+def amended_section(ret, spl):
+    """Amendments approved by the user on 2026-12-29, after the first run failed A3, B1, B2.
+    The checks above keep their original verdicts; these replace them going forward."""
+    out("## Amended checks (approved 2026-12-29, after the first run)")
+    out("A3, B1 and B2 failed the first run. The user approved these replacements and the SPY fix.")
+    out()
+    stale = {}
+    for t in UNIVERSE:
+        if UNIVERSE[t][0] == "cash":
+            continue
+        c = read_prices(t)["Close"]
+        same = c.eq(c.shift())
+        stale[t] = int(same.groupby((~same).cumsum()).sum().max())
+    verdict("A3' no stale-price run of 5+ identical closes, cash ETF (BIL) excluded",
+            max(stale.values()) < 5, f"(longest {max(stale.values())}, {max(stale, key=stale.get)})")
+
+    src = pd.read_parquet(CACHE / "source.parquet")
+    idx = read_prices("^SP500TR")["Close"].pct_change().reindex(ret.index)
+    m = pd.concat([ret["SPY"], idx], axis=1, keys=["spy", "idx"]).dropna()
+    m = (1 + m).resample("ME").prod() - 1
+    real = src["SPY"] == "SPY"
+    first_real = ret.index[real.values][0]
+    mm = m.loc[first_real + pd.offsets.MonthBegin(1):]
+    gap = (1 + mm.spy).prod() ** (12 / len(mm)) - (1 + mm.idx).prod() ** (12 / len(mm))
+    ok = mm.spy.corr(mm.idx) >= 0.999 and -0.0025 <= gap <= 0.0
+    verdict("B1' panel SPY on its own data (2013+): monthly corr with ^SP500TR >= 0.999 and "
+            "trails by 0-0.25%/yr", ok,
+            f"(corr {mm.spy.corr(mm.idx):.5f}, gap {gap:+.3%}/yr; before {first_real.date()} the panel uses "
+            f"^SP500TR minus SPY's fee)")
+
+    worst = []
+    for r in spl.itertuples():
+        t = r.proxy
+        if t not in ALL_TICKERS or t in PRICE_ONLY or t in YIELD_SERIES or t.startswith("^"):
+            continue
+        p, a = read_prices(t), read_actions(t)
+        c = p["Close"]
+        div = a["Dividends"].groupby(level=0).sum().reindex(c.index).fillna(0.0)
+        reb = ((c + div) / c.shift() - 1).loc[r.proxy_used_from:r.proxy_used_to].dropna()
+        adj = p["Adj Close"].pct_change().loc[r.proxy_used_from:r.proxy_used_to].dropna()
+        worst.append((t, (yearly(adj) - yearly(reb)).abs().max()))
+    w = max(worst, key=lambda x: x[1])
+    verdict("B2' Adj Close vs Close + distributions within 0.25% per year, for ETFs (all years) and "
+            "for proxies over the dates the panel uses them", w[1] <= 0.0025,
+            f"(worst proxy {w[0]} {w[1]:.3%}; ETFs checked in B2 above, worst 0.107%)")
 
 
 if __name__ == "__main__":

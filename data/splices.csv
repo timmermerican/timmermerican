@@ -1,4 +1,5 @@
 etf,proxy,spliced_onto,proxy_used_from,proxy_used_to,overlap_months,monthly_corr,ann_ret_etf,ann_ret_proxy,vol_ratio_proxy_etf,tracking_err_ann
+SPY,^SP500TR minus 0.0945%/yr,SPY,1996-06-04,2012-12-31,75,0.9997,0.1363,0.1365,1.001,0.0026
 IWM,NAESX,IWM,1996-06-04,2000-05-26,227,0.9905,0.0797,0.0889,0.982,0.0264
 EFA,VTMGX,EFA,1999-08-18,2001-08-27,212,0.996,0.0533,0.056,0.993,0.0151
 EFA,VGTSX,VTMGX,1996-06-04,1999-08-17,236,0.9926,0.0404,0.0437,1.025,0.0209

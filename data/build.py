@@ -17,7 +17,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from data.universe import (UNIVERSE, PRICE_ONLY, YIELD_SERIES, DATA_START,  # noqa: E402
+from data.universe import (UNIVERSE, INDEX_OVERRIDE, PRICE_ONLY, YIELD_SERIES, DATA_START,  # noqa: E402
                            HOLDOUT_START, CALENDAR_TICKER, ALL_TICKERS)
 from data.yf_fetch import CACHE, RAW, read_prices, safe_name, atomic_write_parquet  # noqa: E402
 
@@ -97,6 +97,16 @@ def main():
             r[fill] = pr[fill]
             s[fill] = prx
             newer = prx
+        if etf in INDEX_OVERRIDE:
+            o = INDEX_OVERRIDE[etf]
+            ir = rets[o["index"]].reindex(cal) - o["fee"] / 252
+            use = (cal < pd.Timestamp(o["until"])) & ir.notna().values
+            label = f'{o["index"]} minus {o["fee"]:.4%}/yr'
+            splices.append({"etf": etf, "proxy": label, "spliced_onto": etf,
+                            "proxy_used_from": cal[use][0].date(), "proxy_used_to": cal[use][-1].date(),
+                            **overlap_stats(rets[etf].loc[o["until"]:], ir.loc[o["until"]:])})
+            r[use] = ir[use]
+            s[use] = label
         out[etf], src[etf] = r, s
 
     ret = pd.DataFrame(out)

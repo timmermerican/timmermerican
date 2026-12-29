@@ -33,3 +33,8 @@ CALENDAR_TICKER = "SPY"       # NYSE trading days
 
 ALL_PROXIES = sorted({p for _, (_, ch) in UNIVERSE.items() for p in ch})
 ALL_TICKERS = list(UNIVERSE) + ALL_PROXIES
+
+# Approved 2026-12-29 after the first P0 run: SPY's daily closes on Yahoo before ~2013 are
+# noisy against the index (daily corr 0.96-0.99). Before `until`, SPY's returns come from
+# the S&P 500 total-return index minus SPY's fee (0.0945%/yr) instead of SPY's own closes.
+INDEX_OVERRIDE = {"SPY": {"index": "^SP500TR", "until": "2013-01-01", "fee": 0.000945}}
