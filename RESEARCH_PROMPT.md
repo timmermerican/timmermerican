@@ -20,6 +20,16 @@ Open questions only the user can answer (record answers here when given):
 - Rebalance frequency willing to run: weekly or monthly?
 - Largest drawdown they'd sit through without abandoning the strategy?
 
+Answers (2026-12-29):
+- Leverage: allowed in testing, up to 1.5x / 2.0x. The user wants an explicit rule for when to de-lever
+  (to design in P2/P3 as part of vol targeting; it counts toward the 5-parameter budget).
+- Accounts: about 60% tax-advantaged, 40% taxable. Tax drag to be estimated for the taxable part.
+- Rebalance: compare weekly, monthly and quarterly. Logged as trials; pick one, don't tune it.
+- Max drawdown: about 15% for the whole portfolio, tentative until the user sees backtests. For
+  reference (pre-holdout 1996-06..2019-05): SPY fell 55% and 60/40 fell 32%. Scaled to 10%
+  volatility, SPY fell 33% and 60/40 fell 30%. 15% is tight: expect it to push the volatility
+  target toward ~8% or to need the trend filter to work.
+
 ## The prompt
 
 ```
